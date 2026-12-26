@@ -1,8 +1,12 @@
 using System.Diagnostics;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Security.Policy;
+using System.Text.RegularExpressions;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace Client
 {
@@ -73,7 +77,10 @@ namespace Client
                 }
                 if (result != 0)
                     throw new InvalidDataException(GameLanguage.Get("The Microsoft runtime signature could not be verified. The installer will not be executed.") + $" (0x{result:X8})");
-                using var certificate = new X509Certificate2(X509Certificate.CreateFromSignedFile(path));
+                // [debug] 'X509Certificate.CreateFromSignedFile(string)' is obsolete:
+                //         'Loading certificate data through the constructor or Import is obsolete.
+                //         Use X509CertificateLoader instead to load certificates.'
+                using var certificate = LoadAuthenticodeCertificate(path); // new X509Certificate2(X509Certificate.CreateFromSignedFile(path));
                 if (certificate.GetNameInfo(X509NameType.SimpleName, false) != "Microsoft Corporation")
                     throw new InvalidDataException(GameLanguage.Get("The runtime installer is not signed by Microsoft Corporation."));
             }
@@ -83,7 +90,32 @@ namespace Client
                 Marshal.FreeHGlobal(pointer);
             }
         }
+        // [debug] 
+        // In.NET 9 and later, X509Certificate.CreateFromSignedFile triggers compiler warning SYSLIB0057
+        // because Microsoft deprecated legacy certificate-loading methods that automatically sniff file formats.
+        // However, the new X509CertificateLoader class does not support extracting Authenticode certificates from signed executables or DLLs.
+        // Calling X509CertificateLoader.LoadCertificateFromFile on a signed binary will fail with a CryptographicException ("Cannot find the requested object").
+        //
+        // Recommended Solutions
+        // Choose the approach that matches the type of file you are loading:
+        //      1. Loading a certificate from a signed binary(.exe, .dll, .msi)
+        //      Because.NET 9+ has no built-in, non-obsolete API for Authenticode extraction,
+        //      the .NET team recommends validating the content type first and suppressing SYSLIB0057 around the legacy call:
+        //      using System.Security.Cryptography;
+        //      using System.Security.Cryptography.X509Certificates;
+        public static X509Certificate2 LoadAuthenticodeCertificate(string filePath)
+        {
+            // Verify the file actually contains an Authenticode signature before loading
+            if (X509Certificate2.GetCertContentType(filePath) != X509ContentType.Authenticode)
+            {
+                throw new CryptographicException("File does not contain a valid Authenticode signature.");
+            }
 
+#pragma warning disable SYSLIB0057
+            return new X509Certificate2(filePath);
+            // Alternatively: return new X509Certificate2(X509Certificate.CreateFromSignedFile(filePath));
+#pragma warning restore SYSLIB0057
+        }
         internal static async Task ExtractAsync(string package, string directory)
         {
             var start = new ProcessStartInfo(package) { UseShellExecute = false, CreateNoWindow = true };

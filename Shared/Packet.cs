@@ -41,7 +41,8 @@ public abstract class Packet
         }
         catch (Exception e)
         {
-            throw new InvalidDataException();
+            // [debug] The variable 'e' is declared but never used
+            throw new InvalidDataException(e.Message);
         }
 
         extra = new byte[rawBytes.Length - length];

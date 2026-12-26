@@ -367,7 +367,8 @@ namespace AutoPatcherAdmin
                 ActionLabel.Text = "Publish complete.";
                 FileLabel.Text = string.Empty;
                 SpeedLabel.Text = string.Empty;
-                _compareResult = null;
+                // [debug] Cannot convert null literal to non-nullable reference type.
+                _compareResult = new PatchCompareResult(); // null;
                 UpdateSummaryLabels(null);
                 ClearPreviewGrid();
             });
@@ -463,7 +464,13 @@ namespace AutoPatcherAdmin
 
             for (int i = 0; i < files.Length; i++)
             {
-                NewList.Add(GetFileInformation(files[i]));
+                // [debug] 添加判断条件来消除编译警告信息
+                if (!string.IsNullOrEmpty(files[i]))
+                {
+                    // [comment] Possible null reference argument for parameter 'item' in 'void List<FileInformation>.Add(FileInformation item)'.                    
+                    // [comment] File.Exists() will handle null or empty file path correctly
+                    NewList.Add(GetFileInformation(files[i]));
+                }
             }
         }
 
@@ -1199,7 +1206,8 @@ namespace AutoPatcherAdmin
                 OnUi(() => MessageBox.Show(this, "Publish completed, but old-file cleanup failed:\r\n\r\n" + GetFriendlyError(ex), "Cleanup failed", MessageBoxButtons.OK, MessageBoxIcon.Warning));
             }
 
-            UploadList = null;
+            // [debug] Cannot convert null literal to non-nullable reference type.
+            UploadList = new Queue<FileInformation>(); // null;
             CompleteUpload();
         }
 
