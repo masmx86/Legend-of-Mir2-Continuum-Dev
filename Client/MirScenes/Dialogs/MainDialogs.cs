@@ -2680,6 +2680,10 @@ namespace Client.MirScenes.Dialogs
         public MirImageControl SoundBar, MusicSoundBar;
         public MirImageControl VolumeBar, MusicVolumeBar;
 
+        // [hack] 锁红锁蓝
+        public MirLabel LockHP, LockMP;
+        public MirButton LockHPOn, LockHPOff, LockMPOn, LockMPOff;
+
         public MirButton CloseButton;
 
 
@@ -2947,6 +2951,100 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 460
             };
             ObserveOff.Click += (o, e) => ToggleObserve(false);
+
+            // [hack] 锁红锁蓝
+            LockHP = new MirLabel
+            {
+                AutoSize = true,
+                Parent = this,
+                Location = new Point(20, 43),
+                NotControl = true,
+                Text = "[*] Lock HP",
+            };
+            LockHPOn = new MirButton
+            {
+                Library = Libraries.Prguse2,
+                Location = new Point(159, 43),
+                Parent = this,
+                Sound = SoundList.ButtonA,
+                Size = new Size(36, 17),
+                PressedIndex = 460,
+            };
+            LockHPOn.Click += (o, e) =>
+            {
+                Settings.LockHP = true;
+                Network.Enqueue(new C.Chat
+                {
+                    Message = "@LOCKHP_ON",
+                });
+                GameScene.Scene.ChatDialog.ReceiveChat("HP protection on", ChatType.Hint);
+            };
+
+            LockHPOff = new MirButton
+            {
+                Library = Libraries.Prguse2,
+                Location = new Point(201, 43),
+                Parent = this,
+                Sound = SoundList.ButtonA,
+                Size = new Size(36, 17),
+                PressedIndex = 457,
+            };
+            LockHPOff.Click += (o, e) =>
+            {
+                Settings.LockHP = false;
+                Network.Enqueue(new C.Chat
+                {
+                    Message = "@LOCKHP_OFF",
+                });
+                GameScene.Scene.ChatDialog.ReceiveChat("HP protection off", ChatType.Hint);
+            };
+
+            LockMP = new MirLabel
+            {
+                AutoSize = true,
+                Parent = this,
+                Location = new Point(20, 321),
+                NotControl = true,
+                Text = "[*] Lock MP (Lock Pet HP)",
+            };
+            LockMPOn = new MirButton
+            {
+                Library = Libraries.Prguse2,
+                Location = new Point(159, 321),
+                Parent = this,
+                Sound = SoundList.ButtonA,
+                Size = new Size(36, 17),
+                PressedIndex = 457,
+            };
+            LockMPOn.Click += (o, e) =>
+            {
+                Settings.LockMP = true;
+                Network.Enqueue(new C.Chat
+                {
+                    Message = "@LOCKMP_ON",
+                });
+                GameScene.Scene.ChatDialog.ReceiveChat("MP protection on", ChatType.Hint);
+            };
+
+            LockMPOff = new MirButton
+            {
+                Library = Libraries.Prguse2,
+                Location = new Point(201, 321),
+                Parent = this,
+                Sound = SoundList.ButtonA,
+                Size = new Size(36, 17),
+                PressedIndex = 460,
+            };
+            LockMPOff.Click += (o, e) =>
+            {
+                Settings.LockMP = false;
+                Network.Enqueue(new C.Chat
+                {
+                    Message = "@LOCKMP_OFF",
+                });
+                GameScene.Scene.ChatDialog.ReceiveChat("MP protection off", ChatType.Hint);
+            };
+
         }
 
         private void ToggleObserve(bool allow)
@@ -3144,8 +3242,40 @@ namespace Client.MirScenes.Dialogs
                 ObserveOn.Index = 456;
                 ObserveOff.Index = 461;
             }
-        }
 
+            // [hack] 锁红锁蓝
+            if (Settings.LockHP)
+            {
+                LockHPOn.Index = 458;
+                LockHPOff.Index = 459;
+            }
+            else
+            {
+                LockHPOn.Index = 456;
+                LockHPOff.Index = 461;
+            }
+            if (Settings.LockMP)
+            {
+                LockMPOn.Index = 458;
+                LockMPOff.Index = 459;
+            }
+            else
+            {
+                LockMPOn.Index = 456;
+                LockMPOff.Index = 461;
+            }
+
+            if (GameScene.AllowObserve)
+            {
+                ObserveOn.Index = 458;
+                ObserveOff.Index = 459;
+            }
+            else
+            {
+                ObserveOn.Index = 456;
+                ObserveOff.Index = 461;
+            }
+        }
     }
     public sealed class MenuDialog : MirImageControl
     {

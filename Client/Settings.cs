@@ -188,6 +188,9 @@ namespace Client
             PetStatus = true;
 
         public static string Language = "English";
+        // [hack] 锁红锁蓝
+        public static bool LockHP = true;
+        public static bool LockMP = true;
 
         public static int[,] SkillbarLocation = new int[2, 2] { { 0, 0 }, { 216, 0 } };
 
