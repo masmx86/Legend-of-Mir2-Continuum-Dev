@@ -2,8 +2,8 @@
 
 [简体中文](README.zh-CN.md)
 
-forked from https://github.com/TiomTang/Crystal-Continuum/tree/dev
-------------------------------------------------------------------
+**forked from https://github.com/TiomTang/Crystal-Continuum/tree/dev**
+----------------------------------------------------------------------
 **An independent community fork of Crystal, focused on performance, longstanding fixes, and continued development.**
 
 [![Client and shared: MIT](https://img.shields.io/badge/Client%20%26%20shared-MIT-blue.svg)](LICENSE-MIT.txt)
