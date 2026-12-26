@@ -27,6 +27,14 @@ namespace Client.MirObjects
         public bool RentalGoldLocked;
         public bool RentalItemLocked;
         public uint RentalGoldAmount;
+        // [hack] 添加符毒计数
+        public int AmuletCount = 0;
+        public int RedPoisonCount = 0;
+        public int GreenPoisonCount = 0;
+        public int CloneCount = 0;
+        public int ShinsuCount = 0;
+        public int SkeletonCount = 0;
+        public int TamedCount = 0;
 
         public SpecialItemMode ItemMode;
 

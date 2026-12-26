@@ -23,6 +23,11 @@ namespace Client.MirScenes.Dialogs
         public MirButton GameShopButton, MenuButton, InventoryButton, CharacterButton, SkillButton, QuestButton, OptionButton;
         public MirControl HealthOrb;
         public MirLabel HealthLabel, ManaLabel, TopLabel, BottomLabel, LevelLabel, CharacterName, ExperienceLabel, GoldLabel, WeightLabel, SpaceLabel, AModeLabel, PModeLabel, SModeLabel;
+        // [hack] 添加玩家信息显示
+        public MirLabel UserAttribLabel;
+
+        // [hack] 添加宠物信息显示
+        public MirLabel userPetInfoLabel;
         public HeroInfoPanel HeroInfoPanel;
         public HeroBehaviourPanel HeroBehaviourPanel;
 
@@ -252,6 +257,25 @@ namespace Client.MirScenes.Dialogs
                 Size = new Size(90, 16)
             };
 
+            // [hack] 玩家信息标签
+            UserAttribLabel = new MirLabel
+            {
+                DrawFormat = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter,
+                Parent = this,
+                Location = new Point(228, 125),
+                AutoSize = true,
+                NotControl = true,
+            };
+
+            // [hack] 宠物信息标签
+            userPetInfoLabel = new MirLabel
+            {
+                DrawFormat = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter,
+                Parent = this,
+                Location = new Point(550, 125),
+                AutoSize = true,
+                NotControl = true,
+            };
 
             ExperienceBar = new MirImageControl
             {
@@ -458,12 +482,34 @@ namespace Client.MirScenes.Dialogs
             }
 
             LevelLabel.Text = User.Level.ToString();
-            ExperienceLabel.Text = string.Format("{0:#0.##%}", User.Experience / (double)User.MaxExperience);
+            // [hack] 在主界面上显示时间
+            GameScene.Scene.ChatControl.ClockLabel.Text = DateTime.Now.ToString("HH:mm:ss");
+            GameScene.Scene.ChatControl.ClockLabel.Location = new Point(GameScene.Scene.ChatControl.SizeButton.Location.X - GameScene.Scene.ChatControl.ClockLabel.Size.Width - 10, GameScene.Scene.ChatControl.ClockLabel.Location.Y);
+            // [hack] 在主界面上显示当前经验值和升级所需经验值
+            ExperienceLabel.Text = string.Format("{0:#0.####0%}", (User.Experience / (double)User.MaxExperience));
             ExperienceLabel.Location = new Point((ExperienceBar.Size.Width / 2) - 20, -10);
+            GameScene.Scene.ChatControl.CurrentExperienceValue.Text = User.Experience.ToString("#,##0");
+            GameScene.Scene.ChatControl.CurrentExperienceValue.Location = new Point(GameScene.Scene.ChatControl.Size.Width / 2 - GameScene.Scene.ChatControl.CurrentExperienceValue.Size.Width - 15, GameScene.Scene.ChatControl.CurrentExperienceValue.Location.Y);
+            GameScene.Scene.ChatControl.MaxExperienceValue.Text = User.MaxExperience.ToString("#,##0");
+            GameScene.Scene.ChatControl.MaxExperienceValue.Location = new Point((GameScene.Scene.ChatControl.Size.Width / 2) + 18, GameScene.Scene.ChatControl.MaxExperienceValue.Location.Y);
+
+            //ExperienceLabel.Text = string.Format("{0:#0.##%}", User.Experience / (double)User.MaxExperience);
+            //ExperienceLabel.Location = new Point((ExperienceBar.Size.Width / 2) - 20, -10);
             GoldLabel.Text = GameScene.Gold.ToString("###,###,##0");
             CharacterName.Text = User.Name;
             SpaceLabel.Text = User.Inventory.Count(t => t == null).ToString();
             WeightLabel.Text = (MapObject.User.Stats[Stat.BagWeight] - MapObject.User.CurrentBagWeight).ToString();
+            // [hack] 更新用户信息
+            UserAttribLabel.Text = string.Format("攻{0} 魔{1} 道{2} 防{3} 御{4} 运{5} 速{6} 准{7} 避{8}",
+                User.Stats[Stat.MaxDC], User.Stats[Stat.MaxMC], User.Stats[Stat.MaxSC],
+                User.Stats[Stat.MaxAC], User.Stats[Stat.MaxMAC], User.Stats[Stat.Luck],
+                User.Stats[Stat.AttackSpeed], User.Stats[Stat.Accuracy], User.Stats[Stat.Agility]);
+            // [hack] 更新宠物信息
+            userPetInfoLabel.Text = string.Format("宝宝 {0} [分身{1} 神兽{2} 骷髅{3} 召唤{4}] [符{5:#,##0} 红毒{6:#,##0} 绿毒{7:#,##0}]",
+                User.CloneCount + User.ShinsuCount + User.SkeletonCount + User.TamedCount,
+                User.CloneCount, User.ShinsuCount, User.SkeletonCount, User.TamedCount,
+                User.AmuletCount, User.RedPoisonCount, User.GreenPoisonCount
+                );
         }
 
         private void Label_SizeChanged(object sender, EventArgs e)
@@ -1268,12 +1314,49 @@ namespace Client.MirScenes.Dialogs
     public sealed class ChatControlBar : MirImageControl
     {
         public MirButton SizeButton, SettingsButton, NormalButton, ShoutButton, WhisperButton, LoverButton, MentorButton, GroupButton, GuildButton, ReportButton, TradeButton;
+        // [hack] 主界面添加时间显示
+        public MirLabel ClockLabel;
+        // [hack] 主界面添加经验值显示
+        public MirLabel CurrentExperienceValue;
+        public MirLabel MaxExperienceValue;
 
         public ChatControlBar()
         {
             Index = Settings.Resolution != 800 ? 2034 : 2035;
             Library = Libraries.Prguse;
             Location = new Point(GameScene.Scene.MainDialog.Location.X + 230, Settings.ScreenHeight - 112);
+
+            // [hack] 时间显示
+            ClockLabel = new MirLabel
+            {
+
+                AutoSize = true,
+                Parent = this,
+                Location = new Point(Location.X / 2 + 40, 0),
+                ForeColour = Color.White,
+                OutLine = true,
+                NotControl = true,
+            };
+            // [hack] 当前经验值显示
+            CurrentExperienceValue = new MirLabel
+            {
+                AutoSize = true,
+                Location = new Point(Location.X / 2 - 20, 0),
+                Parent = this,
+                ForeColour = Color.White,
+                OutLine = true,
+                Text = "0",
+            };
+            // [hack] 升级所需经验值显示
+            MaxExperienceValue = new MirLabel
+            {
+                AutoSize = true,
+                Location = new Point(Location.X / 2 + 20, 0),
+                Parent = this,
+                ForeColour = Color.White,
+                OutLine = true,
+                Text = "0",
+            };
 
             SizeButton = new MirButton
             {
